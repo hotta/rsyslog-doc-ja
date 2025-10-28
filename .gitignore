@@ -1,0 +1,7 @@
+source/_build
+.project
+.vscode
+*.pyc
+*.sw?
+.idea/
+build/
