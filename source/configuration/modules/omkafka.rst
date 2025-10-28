@@ -1,6 +1,6 @@
-******************************
-omkafka: write to Apache Kafka
-******************************
+***********************************
+omkafka: Apache Kafka に書き込む
+***********************************
 
 ===========================  ===========================================================================
 **Module Name:**             **omkafka**
@@ -9,287 +9,272 @@ omkafka: write to Apache Kafka
 ===========================  ===========================================================================
 
 
-Purpose
+目的
 =======
 
-The omkafka plug-in implements an Apache Kafka producer, permitting
-rsyslog to write data to Kafka.
+omkafkaプラグインはApache Kafkaのプロデューサーを実装し、
+rsyslogがKafkaにデータを書き込むことを可能にします。
 
 
-Configuration Parameters
+構成パラメータ
 ========================
 
 .. note::
 
-   Parameter names are case-insensitive.
+   パラメータ名は大文字小文字を区別しません。
 
 
-Action Parameters
------------------
+Action パラメータ
+----------------------
 
-Note that omkafka supports some *Array*-type parameters. While the parameter
-name can only be set once, it is possible to set multiple values with that
-single parameter. See the :ref:`omkafka-examples-label` section for details.
-
+omkafkaは一部で *Array* 型パラメータをサポートしています。
+パラメータ名は1回のみ設定可能ですが、単一のパラメータで複数の値を設定できます。
+詳細は :ref:`omkafka-examples-label` セクションを参照してください。
 
 Broker
-^^^^^^
+^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "array", "localhost:9092", "no", "none"
 
-Specifies the broker(s) to use.
+使用するブローカ（複数可）を指定する。
 
 
 Topic
-^^^^^
+^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "string", "none", "yes", "none"
 
-Specifies the topic to produce to.
+生成するトピックを指定します。
 
 
 Key
-^^^
+^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "word", "none", "no", "none"
 
-Kafka key to be used for all messages.
+すべてのメッセージに使用するKafkaキー。
 
-If a key is provided and partitions.auto="on" is set, then all messages will
-be assigned to a partition based on the key.
+キーが指定され、かつ partitions.auto="on" が設定されている場合、
+すべてのメッセージはキーに基づいてパーティションに割り当てられます。
 
 
 DynaKey
 ^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive", "Available since"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive", "Available since"
    :widths: auto
    :class: parameter-table
 
    "binary", "off", "no", "none", v8.1903
 
-If set, the key parameter becomes a template for the key to base the
-partitioning on. 
+設定された場合、キーパラメータはパーティショニングの基盤となるキーのテンプレートとなります。
 
 
 DynaTopic
 ^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "binary", "off", "no", "none"
 
-If set, the topic parameter becomes a template for which topic to
-produce messages to. The cache is cleared on HUP.
+設定すると、topicパラメータはメッセージを生成するトピックのテンプレートとなります。
+HUP受信時にキャッシュはクリアされます。
 
 
 DynaTopic.Cachesize
 ^^^^^^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "integer", "50", "no", "none"
 
-If set, defines the number of topics that will be kept in the dynatopic
-cache.
+設定されている場合、ダイナトピックキャッシュに保持されるトピックの数を定義します。
 
 
 Partitions.Auto
 ^^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "binary", "off", "no", "none"
 
-Librdkafka provides an automatic partitioning function that will
-automatically distribute the produced messages into all partitions
-configured for that topic.
+Librdkafkaは自動パーティショニング機能を提供し、
+生成されたメッセージをそのトピック用に設定された全パーティションに自動的に分散します。
 
-To use, set partitions.auto="on". This is instead of specifying the
-number of partitions on the producer side, where it would be easier
-to change the kafka configuration on the cluster for number of
-partitions/topic vs on every machine talking to Kafka via rsyslog.
+使用するには、partitions.auto="on" を設定してください。
+これは、プロデューサー側でパーティション数を指定する代わりに、
+クラスタ全体のKafka設定でトピックごとのパーティション数を変更する方が、
+rsyslog経由でKafkaに接続する各マシンごとに設定するよりも容易であるためです。
 
-If no key is set, messages will be distributed randomly across partitions.
-This results in a very even load on all partitions, but does not preserve
-ordering between the messages.
+キーが設定されていない場合、メッセージはパーティション間でランダムに分散されます。
+これにより、すべてのパーティションに非常に均等な負荷がかかりますが、
+メッセージ間の順序は保持されません。
 
-If a key is set, a partition will be chosen automatically based on it. All
-messages with the same key will be sorted into the same partition,
-preserving their ordering. For example, by setting the key to the hostname,
-messages from a specific host will be written to one partition and ordered,
-but messages from different nodes will be distributed across different
-partitions. This distribution is essentially random, but stable. If the
-number of different keys is much larger than the number of partitions on the
-topic, load will be distributed fairly evenly.
+キーが設定されている場合、それに基づいてパーティションが自動的に選択されます。
+同じキーを持つすべてのメッセージは、その順序を保持したまま同じパーティションにソートされます。
+例えば、キーをホスト名に設定すると、
+特定のホストからのメッセージは1つのパーティションに書き込まれ順序付けられますが、
+異なるノードからのメッセージは異なるパーティションに分散されます。
+この分散は本質的にランダムですが安定しています。
+異なるキーの数がトピック上のパーティション数を大幅に上回る場合、負荷はほぼ均等に分散されます。
 
-If set, it will override any other partitioning scheme configured.
-
+設定された場合、他のパーティション分割方式の設定を上書きします。
 
 Partitions.number
 ^^^^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "integer", "none", "no", "none"
 
-If set, specifies how many partitions exists **and** activates
-load-balancing among them. Messages are distributed more or
-less evenly between the partitions. Note that the number specified
-must be correct. Otherwise, some errors may occur or some partitions
-may never receive data.
+設定すると、存在するパーティションの数を指定し、 **かつ** それらの間で負荷分散を有効化します。
+メッセージはパーティション間でほぼ均等に分散されます。指定する数値は正確である必要があります。
+さもないと、エラーが発生したり、一部のパーティションがデータを受信しなくなる可能性があります。
 
 
 Partitions.useFixed
 ^^^^^^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "integer", "none", "no", "none"
 
-If set, specifies the partition to which data is produced. All
-data goes to this partition, no other partition is ever involved
-for this action.
-
+設定されている場合、データが生成されるパーティションを指定します。
+すべてのデータはこのパーティションに送信され、この操作では他のパーティションは一切関与しません。
 
 errorFile
 ^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "word", "none", "no", "none"
 
-If set, messages that could not be sent and caused an error
-messages are written to the file specified. This file is in JSON
-format, with a single record being written for each message in
-error. The entry contains the full message, as well as Kafka
-error number and reason string.
+設定されている場合、送信に失敗しエラーが発生したメッセージが指定されたファイルに書き込まれます。
+このファイルはJSON形式で、エラー状態のメッセージごとに1つのレコードが書き込まれます。
+各エントリには完全なメッセージに加え、Kafkaエラー番号と理由文字列が含まれます。
 
-The idea behind the error file is that the admin can periodically
-run a script that reads the error file and reacts on it. Note that
-the error file is kept open from when the first error occurred up
-until rsyslog is terminated or received a HUP signal.
+エラーファイルの考え方は、管理者が定期的にスクリプトを実行し、
+エラーファイルを読み取って対応できるようにするものです。
+なお、エラーファイルは最初のエラー発生時からrsyslogが終了するかHUP信号を受信するまで開いたままになります。
 
 
 statsFile
 ^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "word", "none", "no", "none"
 
-If set, the contents of the JSON object containing the full librdkafka
-statistics will be written to the file specified. The file will be
-updated based on the statistics.interval.ms confparam value, which must
-also be set.
+設定されている場合、
+librdkafkaの完全な統計情報を含むJSONオブジェクトの内容が指定されたファイルに書き込まれます。
+ファイルは、統計情報の更新間隔を示すconfparam値 statistics.interval.ms に基づいて更新されます。
+このconfparam値も設定する必要があります。
 
 
 ConfParam
 ^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "array", "none", "no", "none"
 
-Permits to specify Kafka options. Rather than offering a myriad of
-config settings to match the Kafka parameters, we provide this setting
-here as a vehicle to set any Kafka parameter. This has the big advantage
-that Kafka parameters that come up in new releases can immediately be used.
+Kafkaオプションを指定するための許可。Kafkaパラメータに対応する無数の設定を提供する代わりに、
+あらゆるKafkaパラメータを設定する手段としてこの設定を提供します。
+これにより、新リリースで追加されるKafkaパラメータを即座に使用できるという大きな利点があります。
 
-Note that we use librdkafka for the Kafka connection, so the parameters
-are actually those that librdkafka supports. As of our understanding, this
-is a superset of the native Kafka parameters.
+Kafka接続にはlibrdkafkaを使用しているため、パラメータは実際にはlibrdkafkaがサポートするものです。
+当社の理解では、これはネイティブKafkaパラメータのスーパーセットです。
 
 
 TopicConfParam
 ^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "array", "none", "no", "none"
 
-In essence the same as *confParam*, but for the Kafka topic.
+本質的には *confParam* と同じですが、Kafkaトピック向けです。
 
 
 Template
 ^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
-   "word", "template set via template module parameter", "no", "none"
+   "word", "テンプレートモジュールのパラメータで設定されたテンプレートセット", "no", "none"
 
-Sets the template to be used for this action.
+このアクションで使用するテンプレートを設定します。
 
 
 closeTimeout
 ^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "integer", "2000", "no", "none"
 
-Sets the time to wait in ms (milliseconds) for draining messages submitted to kafka-handle
-(provided by librdkafka) before closing it.
+kafka-handle（librdkafka 提供）に送信されたメッセージをドレインするまでの待機時間をミリ秒単位で設定します。
+この値を超えると、メッセージは破棄されます。
 
-The maximum value of closeTimeout used across all omkafka action instances
-is used as librdkafka unload-timeout while unloading the module
-(for shutdown, for instance).
+すべてのomkafkaアクションインスタンスで共通に使用されるcloseTimeoutの最大値は、
+モジュールをアンロードする際に（シャットダウン時など）、
+librdkafkaのアンロードタイムアウトとして使用されます。
 
 
 resubmitOnFailure
 ^^^^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
@@ -297,31 +282,32 @@ resubmitOnFailure
 
 .. versionadded:: 8.28.0
 
-If enabled, failed messages will be resubmit automatically when kafka is able to send
-messages again. To prevent message loss, this option should be enabled.
+有効にすると、Kafkaがメッセージを再度送信可能になった際に、失敗したメッセージが自動的に再送信されます。
+メッセージの損失を防ぐため、このオプションを有効にすることを推奨します。
 
-**Note:** Messages that are rejected by kafka due to exceeding the maximum configured
-message size, are automatically dropped. These errors are not retriable.
+**注記:** 設定された最大メッセージサイズを超過したためにKafkaによって拒否されたメッセージは、
+自動的に破棄されます。これらのエラーは再試行できません。
 
 KeepFailedMessages
 ^^^^^^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
    "binary", "off", "no", "none"
 
-If enabled, failed messages will be saved and loaded on shutdown/startup and resend after startup if
-the kafka server is able to receive messages again. This setting requires resubmitOnFailure to be enabled as well.
+有効にすると、失敗したメッセージは保存され、シャットダウン/起動時に読み込まれ、
+Kafkaサーバーが再びメッセージを受信可能になった場合に起動後に再送信されます。
+この設定には、resubmitOnFailureも有効にする必要があります。
 
 
 failedMsgFile
 ^^^^^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
@@ -329,15 +315,15 @@ failedMsgFile
 
 .. versionadded:: 8.28.0
 
-Filename where the failed messages should be stored into.
-Needs to be set when keepFailedMessages is enabled, otherwise failed messages won't be saved.
+失敗したメッセージを保存するファイル名。
+keepFailedMessagesが有効な場合に設定する必要があります。設定しない場合、失敗したメッセージは保存されません。
 
 
 statsName
 ^^^^^^^^^
 
 .. csv-table::
-   :header: "type", "default", "mandatory", "|FmtObsoleteName| directive"
+   :header: "type", "default", "必須", "|FmtObsoleteName| directive"
    :widths: auto
    :class: parameter-table
 
@@ -345,86 +331,86 @@ statsName
 
 .. versionadded:: 8.2108.0
 
-The name assigned to statistics specific to this action instance. The supported set of
-statistics tracked for this action instance are **submitted**, **acked**, **failures**.
-See the :ref:`statistics-counter_label` section for more details.
-
+このアクションインスタンス固有の統計情報に割り当てられた名前。
+このアクションインスタンスで追跡されるサポート対象の統計情報は、
+**submitted** 、 **acked** 、 **failures** です。
+詳細は :ref:`statistics-counter_label` セクションを参照してください。
 
 .. _statistics-counter_label:
 
-Statistic Counter
+統計カウンタ
 =================
 
-This plugin maintains global :doc:`statistics <../rsyslog_statistic_counter>` for omkafka that
-accumulate all action instances. The statistic origin is named "omafka" with following counters:
+このプラグインは、omkafka のグローバル :doc:`統計 <../rsyslog_statistic_counter>` を維持し、
+すべてのアクションインスタンスを累積します。統計のオリジンは "omafka" と命名され、以下のカウンターを持ちます：
 
-- **submitted** - number of messages submitted to omkafka for processing (with both acknowledged
-  deliveries to broker as well as failed or re-submitted from omkafka to librdkafka).
+- **submitted** - omkafkaに処理のために送信されたメッセージの数（ブローカーへの配信が確認されたもの、およびomkafkaからlibrdkafkaへの配信失敗または再送信されたものを含む）。
 
-- **maxoutqsize** - high water mark of output queue size.
+- **maxoutqsize** - 出力キューサイズの上限値
 
-- **failures** - number of messages that librdkafka failed to deliver. This number is
-  broken down into counts of various types of failures.
+- **failures** - librdkafkaが配信に失敗したメッセージの数。この数値はさまざまな種類の失敗件数に分類されます。
 
-- **topicdynacache.skipped** - count of dynamic topic cache lookups that find an existing topic and
-  skip creating a new one.
+- **topicdynacache.skipped** - 既存のトピックを見つけ、
+  新しいトピックの作成をスキップする動的トピックキャッシュの検索回数をカウントします。
 
-- **topicdynacache.miss** - count of dynamic topic cache lookups that fail to find an existing topic
-  and end up creating new ones.
+- **topicdynacache.miss** - 既存のトピックが見つからず、
+  新規トピックを作成する結果となった動的トピックキャッシュの検索回数のカウント。
 
-- **topicdynacache.evicted** - count of dynamic topic cache entry evictions.
+- **topicdynacache.evicted** - 動的トピックキャッシュエントリ除去のカウント。
 
-- **acked** - count of messages that were acknowledged by kafka broker. Note that
-  kafka broker provides two levels of delivery acknowledgements depending on topicConfParam:
-  default (acks=1) implies delivery to the leader only while acks=-1 implies delivery to leader
-  as well as replication to all brokers.
+- **acked** - Kafkaブローカーによって確認されたメッセージの件数。
+  Kafkaブローカーは、topicConfParamに応じて2段階の配信確認を提供します：
+  デフォルト（acks=1）はリーダーへの配信のみを意味し、
+  acks=-1はリーダーへの配信に加え、全ブローカーへのレプリケーションを意味します。
 
-- **failures_msg_too_large** - count of messages dropped by librdkafka when it failed to
-  deliver to the broker because broker considers message to be too large. Note that
-  omkafka may still resubmit to librdkafka depending on resubmitOnFailure option.
+- **failures_msg_too_large** - ブローカーがメッセージが大きすぎると判断したため、
+  librdkafkaがブローカーへの配信に失敗した際にドロップしたメッセージの件数。
+  なお、omkafkaはresubmitOnFailureオプションの設定に応じて、
+  librdkafkaへの再送信を試行する場合があることに注意してください。
 
-- **failures_unknown_topic** - count of messages dropped by librdkafka when it failed to
-  deliver to the broker because broker does not recognize the topic.
+- **failures_unknown_topic** - ブローカーがトピックを認識しないため、
+  librdkafkaがブローカーへの配信に失敗した際にドロップしたメッセージの数。
 
-- **failures_queue_full** - count of messages dropped by librdkafka when its queue becomes
-  full. Note that default size of librdkafka queue is 100,000 messages.
+- **failures_queue_full** - librdkafkaのキューが満杯になった際にドロップされたメッセージの件数。
+  librdkafkaキューのデフォルトサイズは100,000メッセージであることに注意してください。
 
-- **failures_unknown_partition** - count of messages that librdkafka failed to deliver because
-  broker does not recognize a partition.
+- **failures_unknown_partition** - ブローカーがパーティションを認識しないため、
+  librdkafkaが配信に失敗したメッセージの数。
 
-- **failures_other** - count of all of the rest of the failures that do not fall in any of
-  the above failure categories.
+- **failures_other** - 上記のいずれの失敗カテゴリにも該当しない、残りのすべての失敗の件数。
 
-- **errors_timed_out** - count of messages that librdkafka could not deliver within timeout. These
-  errors will cause action to be suspended but messages can be retried depending on retry options.
+- **errors_timed_out** - librdkafkaがタイムアウト内に配信できなかったメッセージの数。
+  これらのエラーはアクションを一時停止させますが、再試行オプションに応じてメッセージは再試行可能です。
 
-- **errors_transport** - count of messages that librdkafka could not deliver due to transport errors.
-  These messages can be retried depending on retry options.
+- **errors_transport** - librdkafkaがトランスポートエラーにより配信できなかったメッセージの数。
+  これらのメッセージは、再試行オプションに応じて再試行可能です。
 
-- **errors_broker_down** - count of messages that librdkafka could not deliver because it thinks that
-  broker is not accessible. These messages can be retried depending on options.
+- **errors_broker_down** - librdkafkaがブローカーにアクセスできないと判断したため配信できなかったメッセージの数。
+  これらのメッセージは設定オプションに応じて再試行可能です。
 
-- **errors_auth** - count of messages that librdkafka could not deliver due to authentication errors.
-  These messages can be retried depending on the options.
+- **errors_auth** - librdkafkaが認証エラーにより配信できなかったメッセージの数。
+  これらのメッセージは設定オプションに応じて再試行可能です。
 
-- **errors_ssl** - count of messages that librdkafka could not deliver due to ssl errors.
-  These messages can be retried depending on the options.
+- **errors_ssl** - SSLエラーによりlibrdkafkaが配信できなかったメッセージの数。
+  これらのメッセージは設定オプションに応じて再試行可能です。
 
-- **errors_other** - count of rest of librdkafka errors.
+- **errors_other** - librdkafkaのその他のエラーの件数。
 
-- **rtt_avg_usec** - broker round trip time in microseconds averaged over all brokers. It is based
-  on the statistics callback window specified through statistics.interval.ms parameter to librdkafka.
-  Average exclude brokers with less than 100 microseconds rtt.
+- **rtt_avg_usec** - 全ブローカーの平均ブローカー往復時間（マイクロ秒単位）。
+  これは、librdkafkaのstatistics.interval.msパラメータで指定された統計コールバックウィンドウに基づいています。
+  平均値は、往復時間が100マイクロ秒未満のブローカーを除外します。
 
-- **throttle_avg_msec** - broker throttling time in milliseconds averaged over all brokers. This is
-  also a part of window statistics delivered by librdkakfka. Average excludes brokers with zero throttling time.
+- **throttle_avg_msec** - 全ブローカーの平均スロットリング時間（ミリ秒単位）。
+  これもlibrdkakfkaが提供するウィンドウ統計の一部です。
+  平均値はスロットリング時間がゼロのブローカーを除外します。
 
-- **int_latency_avg_usec** - internal librdkafka producer queue latency in microseconds averaged other
-  all brokers. This is also part of window statistics and average excludes brokers with zero internal latency.
+- **int_latency_avg_usec** - 内部librdkafkaプロデューサーキューのレイテンシ（マイクロ秒単位）
+  を全ブローカーで平均化した値。これはウィンドウ統計の一部でもあり、
+  平均値は内部レイテンシがゼロのブローカーを除外している。
 
-Note that three window statics counters are not safe with multiple clients. When statistics callback is
-enabled, for example, by using statics.callback.ms=60000, omkafka will generate an internal log message every
-minute for the corresponding omkafka action:
+複数のクライアントでは、3つのウィンドウ統計カウンタは安全ではないことに注意してください。
+例えば、statics.callback.ms=60000 のように統計コールバックを有効にすると、
+omkafka は対応する omkafka アクションについて毎分内部ログメッセージを生成します：
 
 .. code-block:: none
 
@@ -432,40 +418,41 @@ minute for the corresponding omkafka action:
 	handler_name=collections.rsyslog.core#producer-1 replyq=0 msg_cnt=30 msg_size=37986 msg_max=100000
 	msg_size_max=1073741824 rtt_avg_usec=41475 throttle_avg_msec=0 int_latency_avg_usec=2943224 [v8.32.0]
 
-For multiple actions using statistics callback, there will be one such record for each action after specified
-window period. See https://github.com/edenhill/librdkafka/wiki/Statistics for more details on statistics
-callback values.
+統計コールバックを使用する複数のアクションについては、
+指定されたウィンドウ期間後に各アクションごとに1件のレコードが生成されます。
+統計コールバック値の詳細については、 https://github.com/edenhill/librdkafka/wiki/Statistics 
+を参照してください。
 
-Examples
+使用例
 ========
 
 .. _omkafka-examples-label:
 
-Using Array Type Parameter
+配列型パラメータを使う
 --------------------------
 
-Set a single value
-^^^^^^^^^^^^^^^^^^
+単一値をセットする
+^^^^^^^^^^^^^^^^^^^^^^^
 
-For example, to select "snappy" compression, you can use:
+たとえば "snappy" 圧縮を選択する場合、以下を指定します:
 
 .. code-block:: none
 
    action(type="omkafka" topic="mytopic" confParam="compression.codec=snappy")
 
 
-which is equivalent to:
+これは以下と同じです:
 
 .. code-block:: none
 
    action(type="omkafka" topic="mytopic" confParam=["compression.codec=snappy"])
 
 
-Set multiple values
+複数値をセットする
 ^^^^^^^^^^^^^^^^^^^
 
-To specify multiple values, just use the bracket notation and create a
-comma-delimited list of values as shown here:
+複数の値を指定するには、角括弧表記を使用し、以下に示すように
+カンマ区切りの値のリストを作成します：
 
 .. code-block:: none
 

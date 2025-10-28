@@ -1,22 +1,20 @@
-GELF forwarding in rsyslog
-==========================
+rsyslog における GELF フォワーディング
+=========================================
 
 *Written by Florian Riedl*
 
-Situation
+状況
 ---------
 
-The current setup has a system with rsyslog as the central syslog server
-and a system with Graylog for storage and analyzing the log messages. 
-Graylog expects the log messages to arrive in GELF (Graylog Extended Log
-Format).
+現在の構成では、rsyslogを中央syslogサーバーとするシステムと、
+ログメッセージの保存および分析にGraylogを使用するシステムがあります。
+GraylogはログメッセージがGELF（Graylog拡張ログ形式）で到着することを想定しています。
 
-Changing the default log format to GELF
----------------------------------------
+デフォルトのログフォーマットを GELF に変更する
+----------------------------------------------------
 
-To make rsyslog send GELF we basically need to create a custom template.
-This template will define the format in which the log messages will get 
-sent to Graylog.
+rsyslogがGELFを送信するには、基本的にカスタムテンプレートを作成する必要があります。
+このテンプレートは、ログメッセージがGraylogに送信される形式を定義します。
 
 ::
 
@@ -33,38 +31,35 @@ sent to Graylog.
         constant(value="\"}")
     }
 
-This is a typical representation in the list format with all the necessary
-fields and format definitions that Graylog expects.
+これは、Graylogが期待するすべての必要なフィールドとフォーマット定義を備えた、リスト形式の典型的な表現です。
 
-Applying the template to a syslog action
-----------------------------------------
+syslog のアクションにテンプレートを適用する
+-------------------------------------------------
 
-The next step is applying the template to our output action. Since we
-are forwarding log messages to Graylog, this is usually a syslog sending
-action.
+次のステップは、出力アクションにテンプレートを適用することです。
+ログメッセージをGraylogに転送するため、これは通常syslog送信アクションとなります。
 
 ::
 
     # syslog forwarder via UDP
     action(type="omfwd" target="graylogserver" port="12201" protocol="udp" template="gelf")
 
-We now have a syslog forwarding action. This uses the omfwd module. Please
-note that the case above only works for UDP transport. When using TCP, 
-Graylog expects a Nullbyte as message delimiter. So, to use TCP, you need to change delimiter via `TCP_FrameDelimiter <../configuration/modules/omfwd.html#tcp-framedelimiter>`_ option.
+syslog転送アクションが追加されました。これはomfwdモジュールを使用します。
+なお、上記の設定はUDPトランスポートでのみ有効です。
+TCPを使用する場合、Graylogはメッセージ区切り文字としてNullバイトを期待します。
+したがって、TCPを使用するには、
+`TCP_FrameDelimiter <../configuration/modules/omfwd.html#tcp-framedelimiter>`_ 
+オプションで区切り文字を変更する必要があります。
 
 ::
 
     # syslog forwarder via TCP
     action(type="omfwd" target="graylogserver" port="12201" protocol="tcp" template="gelf" TCP_FrameDelimiter="0" KeepAlive="on")
 
-Conclusion
+結論
 ----------
 
-With this quick and easy setup you can feed Graylog with the correct
-log message format so it can do its work. This case can be applied to
-a lot of different scenarios as well, but with different templates.
+この迅速かつ簡単な設定により、Graylogに適切なログメッセージ形式を供給し、その機能を有効にできます。
+この手法は様々なシナリオにも適用可能ですが、テンプレートを変更する必要があります。
 
-This documentation is part of the `rsyslog <http://www.rsyslog.com/>`_
-project.
-
-
+このドキュメントは `rsyslog <http://www.rsyslog.com/>`_ プロジェクトの一部です。
